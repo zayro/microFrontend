@@ -44,7 +44,7 @@ import {
 
 const configStore = useConfigStoreRef()
 
-const user = configStore.getUser
+const user = { value: configStore.getUser.value ?? {} }
 
 const visible_datos_personales = ref(false)
 const visible_experiencia = ref(false)
@@ -61,7 +61,7 @@ const defaultFormData = {
     primer_apellido: '',
     segundo_apellido: '',
     tipo_documento: null,
-    numero_documento: user.value.identificacion,
+    numero_documento: user.value.identificacion ?? '',
     ciudad_documento_expedicion: '',
     fecha_documento_expedicion: '',
     pais_residencia: '',
@@ -237,6 +237,7 @@ const errors = reactive({
 })
 
 const submitted = ref(false)
+const saving = ref(false)
 
 const errorList = ref([])
 
@@ -378,8 +379,10 @@ function formatDate(date) {
 }
 
 async function onSubmit() {
+  if (saving.value) return
+  submitted.value = false
   if (validate()) {
-    submitted.value = true
+    saving.value = true
 
     try {
       if (form.datos_personales.fecha_documento_expedicion) {
@@ -413,19 +416,17 @@ async function onSubmit() {
         informacion: form,
       }
 
-      http()
-        .post('records/save', payload)
-        .then((response) => {
-          console.log(':rocket: ~ .then ~ response', response.data)
-          swal('Recovery Pass!', 'Se ha actualizado el registro!', 'success')
-        })
-        .catch((error) => {
-          console.log(error)
-          swal('Wrong!', 'Sucedio Error al Crear Usuario!', 'error')
-        })
+      const response = await http().post('records/save', payload)
+      submitted.value = true
+      // Conserva el documento ingresado para futuras cargas tras recargar.
+      configStore.setUser({ ...user.value, identificacion: response.data.identificacion })
+      user.value.identificacion = response.data.identificacion
+      await swal('Hoja de vida', response.status === 201 ? '¡Registro creado correctamente!' : '¡Registro actualizado correctamente!', 'success')
     } catch (error) {
-      console.error('Error en la llamada de red:', error)
       submitted.value = false
+      await swal('Hoja de vida', error.response?.data?.error || 'No se pudo guardar el registro. Intenta nuevamente.', 'error')
+    } finally {
+      saving.value = false
     }
   } else {
     visible_errores.value = true
@@ -539,20 +540,22 @@ onMounted(() => {
 
   if (user.value && user.value.identificacion) {
     http()
-      .get(`records/buscar/${user.value.identificacion}`)
+      .get(`records/buscar/${encodeURIComponent(user.value.identificacion)}`)
       .then((response) => {
-        if (response.data) {
-          console.log('Registro encontrado, cargando datos...')
-          // Se asume que los datos vienen en response.data.informacion o directamente en response.data
-          Object.assign(form, response.data[0].informacion || response.data)
-
-          data_entidad_financiera.value = [
-            ...response.data[0].informacion.sagrilaft.operaciones_internacionales.productos_financieros,
-          ]
-
-          data_pep_familiar.value = [
-            ...response.data[0].informacion.sagrilaft.personas_expuestas_politicamente.familia_considerada_pep_persona,
-          ]
+        const informacion = response.data?.[0]?.informacion
+        if (informacion) {
+          // Mantiene los valores por defecto cuando un registro antiguo es parcial.
+          for (const [key, value] of Object.entries(informacion)) {
+            if (value && typeof value === 'object' && !Array.isArray(value) && form[key]) {
+              if (key === 'sagrilaft') {
+                for (const [section, fields] of Object.entries(value)) {
+                  Object.assign(form.sagrilaft[section] ??= {}, fields)
+                }
+              } else Object.assign(form[key], value)
+            } else form[key] = value
+          }
+          data_entidad_financiera.value = [...form.sagrilaft.operaciones_internacionales.productos_financieros]
+          data_pep_familiar.value = [...form.sagrilaft.personas_expuestas_politicamente.familia_considerada_pep_persona]
         }
       })
       .catch((error) => {
@@ -578,7 +581,7 @@ onMounted(() => {
           <template #footer>
             <div class="flex flex-wrap items-center justify-center gap-4">
               <div class="flex items-center gap-2">
-                <Button label="Validar Formulario" class="w-90" @click="onSubmit" />
+                <Button label="Guardar hoja de vida" class="w-90" :loading="saving" :disabled="saving" @click="onSubmit" />
               </div>
               <!--  <span class="text-surface-500 dark:text-surface-400">Updated 2 hours ago</span> -->
             </div>
@@ -1058,7 +1061,7 @@ onMounted(() => {
                   id="numero_documento"
                   size="small"
                   :class="{ 'p-invalid': errors.datos_personales.numero_documento }"
-                  readonly
+                  :readonly="Boolean(user.value.identificacion)"
                   fluid
                 />
               </IconField>

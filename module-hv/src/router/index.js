@@ -21,11 +21,6 @@ const router = createRouter({
       redirect: { name: 'hv' },
     },
     {
-      path: '/createUser',
-      name: 'createUserView',
-      component: createUserView,
-    },
-    {
       path: '/hv',
       name: 'hv',
       component: HvView,

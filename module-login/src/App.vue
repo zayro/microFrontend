@@ -54,7 +54,7 @@ onMounted(() => {
 
 // Observa cambios en el store y aplica el tema automáticamente
 watch(
-  () => [appStore.themeColor, appStore.themeSurfaces, configStore.getUser],
+  () => [appStore.themeColor, appStore.themeSurfaces, appStore.themeDark, configStore.getUser],
   applyTheme
 )
 

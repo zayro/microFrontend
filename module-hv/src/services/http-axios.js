@@ -3,81 +3,42 @@ import { CONSTANT } from '@/env/index.js'
 
 const URL = CONSTANT.URL.TARGET
 
-const TOKEN = window.localStorage.getItem('conf_hv')
-  ? JSON.parse(window.localStorage.getItem('conf_hv')).token
-  : null
-
-const http = (url_value = URL) => {
-  return axios.create({
-    baseURL: url_value,
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${TOKEN}`,
-    },
-    responseType: 'json', // defecto
-    responseEncoding: 'utf8', // defecto
-    withCredentials: false,
-  })
+function getToken() {
+  try {
+    return JSON.parse(window.localStorage.getItem('conf_hv') || '{}').token
+  } catch {
+    return null
+  }
 }
 
-const data = new FormData()
-
-const httpFormData = axios.create({
-  baseURL: URL,
-  headers: {
-    'Content-Type': `multipart/form-data; boundary=${data._boundary}`,
-    Authorization: `Bearer ${TOKEN}`,
-  },
-  responseType: 'json', // defecto
-})
-
-const httpDownload = axios.create({
-  baseURL: URL,
-  headers: {
-    'Content-Type': 'multipart/form-data;',
-    Authorization: `Bearer ${TOKEN}`,
-  },
-  responseType: 'blob',
-  timeout: 30000,
-})
-
-http().interceptors.response.use(
-  (res) => res,
-  (err) => {
-    if (err.code === 'ERR_NETWORK') {
-      console.log('connection problems..')
-    } else if (err.code === 'ERR_CANCELED') {
-      console.log('connection canceled..')
-    }
-
-    if (err.response.status === 404) {
-      throw new Error(`${err.config.url} not found`)
-    }
-    if (err.response.status === 401) {
-      localStorage.removeItem('accessToken')
-      throw new Error(`${err.config.url} not allowed `)
-    }
-    if (err.response.status === 505) {
-      throw new Error(`${err.config.url} server`)
-    }
-    return Promise.reject(err)
-  },
-)
-
-// Add a request interceptor
-/*
-http.interceptors.request.use(
-  (config) => {
-    // Do something before request is sent
+function createClient(options) {
+  const client = axios.create({ baseURL: URL, ...options })
+  client.interceptors.request.use((config) => {
+    const token = getToken()
+    if (token) config.headers.Authorization = `Bearer ${token}`
     return config
-  },
-  (error) => {
-    // Do something with request error
+  })
+  client.interceptors.response.use(
+    (response) => response,
+    (error) => {
+      if (error.response?.status === 401) {
+        window.localStorage.removeItem('conf_hv')
+        window.location.replace('/web/login/?module=hv')
+      }
+      return Promise.reject(error)
+    },
+  )
+  return client
+}
 
-    return Promise.reject(error)
-  }
-)
-*/
+const http = (baseURL = URL) => createClient({
+  baseURL,
+  headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+  responseType: 'json',
+})
+
+// Axios determina automaticamente el boundary de FormData.
+const httpFormData = createClient({ responseType: 'json' })
+const httpDownload = createClient({ responseType: 'blob', timeout: 30000 })
 
 export { http, httpFormData, httpDownload, axios }

@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
+import process from 'node:process'
 
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -28,6 +29,10 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       proxy: {
+        '/api/node/auth': {
+          target: env.VITE_AUTH_TARGET || 'http://localhost:8000',
+          changeOrigin: true,
+        },
         '/api': {
           target: URLTARGET,
           changeOrigin: true,
