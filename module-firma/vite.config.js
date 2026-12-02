@@ -28,6 +28,14 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       proxy: {
+        '/api/fastapi': {
+          target: 'http://localhost:8000',
+          changeOrigin: true,
+        },
+        '/api/fastify': {
+          target: 'http://localhost:8000',
+          changeOrigin: true,
+        },
         '/api': {
           target: URLTARGET,
           changeOrigin: true,
