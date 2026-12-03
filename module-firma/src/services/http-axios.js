@@ -1,11 +1,10 @@
 import axios from 'axios'
 import { CONSTANT } from '@/env/index.js'
+import { getFirmaToken, verifyFirmaAccess } from './module-access'
 
 const URL = CONSTANT.URL.API
 
-const TOKEN = window.localStorage.getItem('conf')
-  ? JSON.parse(window.localStorage.getItem('conf')).token
-  : null
+const TOKEN = getFirmaToken()
 
 const http = axios.create({
   baseURL: URL,
@@ -40,6 +39,14 @@ const httpDownload = axios.create({
   timeout: 30000
 })
 
+for (const client of [http, httpFormData, httpDownload]) {
+  client.interceptors.request.use(async (config) => {
+    if (!(await verifyFirmaAccess())) throw new axios.CanceledError('No tienes acceso a Firma Electrónica.')
+    config.headers.Authorization = `Bearer ${getFirmaToken()}`
+    return config
+  })
+}
+
 http.interceptors.response.use(
   (res) => res,
   (err) => {
@@ -49,14 +56,15 @@ http.interceptors.response.use(
       console.log('connection canceled..')
     }
 
-    if (err.response.status === 404) {
+    if (err.response?.status === 404) {
       throw new Error(`${err.config.url} not found`)
     }
-    if (err.response.status === 401) {
-      localStorage.removeItem('accessToken')
+    if (err.response?.status === 401) {
+      localStorage.removeItem('conf')
+      window.location.replace('/web/login/?module=firma')
       throw new Error(`${err.config.url} not allowed `)
     }
-    if (err.response.status === 505) {
+    if (err.response?.status === 505) {
       throw new Error(`${err.config.url} server`)
     }
     return Promise.reject(err)

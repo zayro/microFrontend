@@ -24,6 +24,16 @@ const currentModule = computed(
       <legend class="font-semibold mb-3">Fondo para {{ currentModule.label }}</legend>
       <div class="background-grid">
         <button
+          type="button"
+          class="image-option"
+          :class="{ selected: !appearance.backgroundFor(currentModule.value) }"
+          :aria-pressed="!appearance.backgroundFor(currentModule.value)"
+          @click="appearance.resetBackground(currentModule.value)"
+        >
+          <span class="empty-background-preview" aria-hidden="true"><i class="pi pi-ban"></i></span>
+          <span>Sin fondo</span>
+        </button>
+        <button
           v-for="image in loginBackgrounds"
           :key="image.id"
           type="button"
@@ -38,7 +48,7 @@ const currentModule = computed(
       </div>
       <Button
         class="mt-3"
-        label="Restaurar fondo del módulo"
+        label="Quitar fondo del módulo"
         severity="secondary"
         outlined
         @click="appearance.resetBackground(currentModule.value)"
@@ -119,6 +129,14 @@ fieldset {
   width: 100%;
   height: 5rem;
   object-fit: cover;
+  border-radius: 0.35rem;
+}
+.empty-background-preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 5rem;
+  border: 1px dashed var(--p-content-border-color);
   border-radius: 0.35rem;
 }
 .avatar-grid img {

@@ -1,32 +1,12 @@
 import { CONSTANT } from '@/env/index.js'
+import { requestAuth } from '@/services/auth-request'
 
 const URL = CONSTANT.URL.API
 const API_V2 = CONSTANT.URL.API_V2
 const AUTH_API = (import.meta.env.VITE_AUTH_API_URL || '/api/fastify/auth').replace(/\/$/, '')
 
-async function authRequest(path, options = {}) {
-  const response = await fetch(`${AUTH_API}${path}`, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...options.headers },
-  }).catch(() => {
-    throw new Error(
-      'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo nuevamente.',
-    )
-  })
-  const data = await response.json().catch(() => ({}))
-  if (!response.ok || data.ok === false) {
-    const fallback =
-      response.status === 404
-        ? 'El servicio solicitado no está disponible. Contacta al administrador.'
-        : response.status === 429
-          ? 'Demasiados intentos. Intenta nuevamente en un minuto.'
-          : 'No se pudo procesar la solicitud. Inténtalo nuevamente.'
-    throw new Error(
-      typeof data.error === 'string' && data.error !== 'Not Found' ? data.error : fallback,
-    )
-  }
-  if (data.ok !== true) throw new Error('Respuesta no válida del servicio de autenticación')
-  return data
+export async function authRequest(path, options = {}) {
+  return requestAuth(AUTH_API, path, options)
 }
 
 export function ApiUser() {
@@ -58,6 +38,9 @@ export function ApiUser() {
   }
 
   return {
+    getLoginModules() {
+      return authRequest('/modules')
+    },
     postRegisterUser(user) {
       return authRequest('/register', { method: 'POST', body: JSON.stringify(user) })
     },
@@ -73,8 +56,10 @@ export function ApiUser() {
     postLoginAuth(credentials) {
       return authRequest('/login', { method: 'POST', body: JSON.stringify(credentials) })
     },
-    getSession(token) {
-      return authRequest('/me', { headers: { Authorization: `Bearer ${token}` } })
+    getSession(token, module) {
+      return authRequest(`/me${module ? `?module=${encodeURIComponent(module)}` : ''}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
     },
     getMenu(token) {
       return authRequest('/menu', { headers: { Authorization: `Bearer ${token}` } })

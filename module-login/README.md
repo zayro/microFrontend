@@ -1,5 +1,51 @@
 # module-login
 
+## Respuestas de acceso y fondo predeterminado
+
+El login muestra mensajes persistentes dentro del formulario para credenciales
+incorrectas, acceso denegado, errores de conexión, tiempo agotado y respuestas
+inesperadas. Ante un 429 respeta `Retry-After` y muestra la espera restante.
+La carga del catálogo de módulos puede reintentarse desde la misma pantalla.
+Solo transfiere sesiones con token, usuario y asignación válidos; los fallos de
+almacenamiento o navegación también muestran un mensaje controlado.
+
+El fondo predeterminado no contiene imagen ni degradado. En Temas, **Sin fondo**
+o **Quitar fondo del módulo** restaura ese estado. Las imágenes elegidas por el
+usuario se conservan por módulo en las preferencias del navegador.
+
+## Administración de usuarios
+
+### Módulos y accesos
+
+Desde Bienvenida, **Módulos** abre `/web/login/welcome/modulos?module=admin`.
+El catálogo contiene Hoja de Vida, Administración y Firma Electrónica. Permite
+editar sus nombres, activar o suspender HV/firma y asignar los módulos por usuario.
+Administración permanece activa y no permite retirar el propio acceso desde esta vista.
+
+El selector del login consulta los módulos activos. La API valida la asignación
+al iniciar sesión y en `/me?module=hv|firma|admin`. Los accesos directos de las
+aplicaciones también realizan esta comprobación; HV la exige además en su API.
+El usuario debe conservar su habilitación y verificación en Validaciones.
+
+La migración crea `auth.modules` y `auth.users_modules`. Conserva una sola vez los
+accesos previos de cuentas habilitadas; las cuentas nuevas necesitan asignaciones
+explícitas. Las revocaciones se conservan al reiniciar los servicios.
+
+En el selector del login, **Administración** abre `/web/login/welcome?module=admin`.
+La vista requiere una sesión válida y el permiso `admin`, verificado por el servidor.
+La sesión usa `conf_admin`, independiente de HV y firma, y se elimina al cerrar sesión.
+
+Los accesos **Roles**, **Validaciones** e **Información de usuarios** abren modales
+con búsqueda, paginación y formularios para crear o editar registros de
+`auth.users_roles`, `auth.users_validation` y `auth.users_information`.
+Las validaciones permiten asignar roles y cambiar `status` y `verified`.
+La información incluye nombres, teléfono, empresa e imagen opcional.
+
+Los formularios usan `/api/fastify/auth/admin` y la misma configuración
+`VITE_AUTH_API_URL` del login. Requieren el backend Fastify actualizado.
+
+Validación: `node --test tests/module-session.test.mjs` y `pnpm build`.
+
 ## Registro y recuperación
 
 - `/createUser`: crea una cuenta; queda pendiente de habilitación por un administrador.

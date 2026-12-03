@@ -1,11 +1,22 @@
 <script setup>
-import { RouterView } from 'vue-router'
-import { watch, onMounted } from 'vue'
+import { RouterView, useRouter } from 'vue-router'
+import { watch, onMounted, onUnmounted } from 'vue'
+import { sessionState, startSessionMonitor } from '@/services/session'
 import { useAppStoreRef, useConfigStoreRef } from '@/stores/config'
 import { updatePrimaryPalette, updateSurfacePalette } from '@primeuix/themes'
 
 const appStore = useAppStoreRef()
 const configStore = useConfigStoreRef(); // Instancia de ConfigStore
+const router = useRouter()
+let stopSessionMonitor
+const retrySession = () => window.location.reload()
+
+watch(() => sessionState.error, (error, previousError) => {
+  // Recupera la navegacion inicial si el servidor vuelve despues de un fallo temporal.
+  if (previousError && !error && sessionState.validated && !router.currentRoute.value.matched.length) {
+    void router.replace(router.options.history.location)
+  }
+})
 
 // Función para aplicar el tema globalmente
 const applyTheme = () => {
@@ -50,7 +61,10 @@ const applyTheme = () => {
 // Aplica el tema al cargar la app
 onMounted(() => {
   applyTheme()
+  stopSessionMonitor = startSessionMonitor()
 })
+
+onUnmounted(() => stopSessionMonitor?.())
 
 // Observa cambios en el store y aplica el tema automáticamente
 watch(
@@ -85,7 +99,11 @@ window.onload = function () {
 
 <template>
 
-  <RouterView />
+  <main v-if="sessionState.error" role="alert" class="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
+    <p>{{ sessionState.error }}</p>
+    <button type="button" class="p-3 rounded bg-blue-600 text-white" @click="retrySession">Reintentar</button>
+  </main>
+  <RouterView v-show="sessionState.validated" />
 
 </template>
 

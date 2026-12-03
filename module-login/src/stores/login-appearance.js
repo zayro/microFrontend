@@ -7,13 +7,8 @@ export const useLoginAppearance = defineStore('login-appearance', {
   getters: {
     avatar: (state) =>
       (loginAvatars.find((image) => image.id === state.avatarId) ?? loginAvatars[0]).image,
-    backgroundFor: (state) => (module) => {
-      const selected = loginBackgrounds.find((image) => image.id === state.backgrounds?.[module])
-      return (
-        selected?.image ??
-        (loginModules.find((option) => option.value === module) ?? loginModules[0]).background
-      )
-    },
+    backgroundFor: (state) => (module) =>
+      loginBackgrounds.find((image) => image.id === state.backgrounds?.[module])?.image || null,
   },
   actions: {
     setBackground(module, id) {

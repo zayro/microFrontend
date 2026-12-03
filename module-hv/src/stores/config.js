@@ -6,10 +6,19 @@ import { defineStore } from 'pinia'
 
 const SETTINGS_LOCAL_STORAGE_KEY_CONF = 'conf_hv'
 
-const settings_conf = localStorage.getItem(SETTINGS_LOCAL_STORAGE_KEY_CONF)
+function readSettings(key) {
+  try {
+    const settings = JSON.parse(localStorage.getItem(key))
+    return settings && typeof settings === 'object' && !Array.isArray(settings) ? settings : null
+  } catch {
+    return null
+  }
+}
+
+const settings_conf = readSettings(SETTINGS_LOCAL_STORAGE_KEY_CONF)
 
 const ConfDefault = settings_conf
-  ? JSON.parse(settings_conf)
+  ? settings_conf
   : {
       conf: {},
       author: 'Marlon Zayro Arias Vargas',
@@ -46,6 +55,7 @@ export const useConfigStoreRef = defineStore('conf_hv', {
     resetAll() {
       this.conf = {}
       this.token = null
+      this.user = {}
     },
   },
   persist: {
@@ -64,10 +74,10 @@ export const useConfigStoreRef = defineStore('conf_hv', {
 
 const SETTINGS_LOCAL_STORAGE_KEY = 'app_hv'
 
-const settings = localStorage.getItem(SETTINGS_LOCAL_STORAGE_KEY)
+const settings = readSettings(SETTINGS_LOCAL_STORAGE_KEY)
 
 const AppDefault = settings
-  ? JSON.parse(settings)
+  ? settings
   : {
       themeColor: 'blue',
       themeSurfaces: 'zinc',

@@ -4,13 +4,18 @@ import { useLoginAppearance } from '@/stores/login-appearance'
 
 const props = defineProps({ module: { type: String, default: 'hv' } })
 const appearance = useLoginAppearance()
+const background = computed(() => appearance.backgroundFor(props.module))
 const backgroundStyle = computed(() => {
-  return { '--login-background-image': `url("${appearance.backgroundFor(props.module)}")` }
+  return { '--login-background-image': background.value ? `url("${background.value}")` : 'none' }
 })
 </script>
 
 <template>
-  <main class="auth-background transition-colors duration-300" :style="backgroundStyle">
+  <main
+    class="auth-background transition-colors duration-300"
+    :class="{ 'has-background': !!background }"
+    :style="backgroundStyle"
+  >
     <slot />
   </main>
 </template>
@@ -19,6 +24,10 @@ const backgroundStyle = computed(() => {
 .auth-background {
   min-height: 100dvh;
   color: var(--p-text-color);
+  background: none;
+}
+
+.auth-background.has-background {
   background:
     linear-gradient(135deg, var(--p-surface-500, #e5e7eb) 0%, var(--p-surface-900, #cbd5e1) 100%),
     var(--login-background-image);

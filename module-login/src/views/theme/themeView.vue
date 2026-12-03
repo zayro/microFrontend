@@ -16,7 +16,8 @@ const appStore = useAppStoreRef() // Instancia de AppStore
 const router = useRouter()
 
 const route = useRoute()
-const goToLogin = () => router.push({ name: 'defaultView', query: { module: route.query.module } })
+const goToWelcome = () =>
+  router.push({ name: 'welcomeView', query: { module: route.query.module } })
 
 // Lista de temas disponibles
 const themes = [
@@ -198,11 +199,11 @@ onMounted(() => {
           <div class="mb-4 text-left">
             <Button
               type="button"
-              label="Volver al login"
+              label="Volver a bienvenida"
               icon="pi pi-arrow-left"
               severity="secondary"
               outlined
-              @click="goToLogin"
+              @click="goToWelcome"
             />
           </div>
 

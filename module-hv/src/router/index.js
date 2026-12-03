@@ -1,11 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useConfigStoreRef } from '@/stores/config'
+import { redirectToLogin, sessionState, validateSession } from '@/services/session'
 import HvView from '../views/HvView.vue'
 
 // Pagina de Error 404
 import NotFoundView from '@/views/404/404.vue'
-
-import createUserView from '@/views/register/createUserView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -29,20 +27,13 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to, from, next) => {
-  if (to.meta.requiresAuth) {
-    const configStore = useConfigStoreRef()
-    const token = configStore.getToken
-
-    if (!token) {
-      window.location.replace('/web/login/?module=hv')
-      next(false)
-    } else {
-      next()
-    }
-  } else {
-    next()
+// Todo el modulo HV requiere sesion, incluidas las URLs directas y rutas nuevas.
+router.beforeEach(async () => {
+  if (await validateSession()) return true
+  if (!sessionState.error) {
+    redirectToLogin()
   }
+  return false
 })
 
 export default router

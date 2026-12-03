@@ -15,7 +15,7 @@ import Timeline from 'primevue/timeline'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import InputMask from 'primevue/inputmask'
-import Image from 'primevue/image'
+// import Image from 'primevue/image'
 
 import { useConfigStoreRef } from '@/stores/config'
 
@@ -23,7 +23,7 @@ import { http } from '@/services/http-axios'
 
 import swal from 'sweetalert'
 
-import login from '@/assets/img/login/logo_gu.png'
+// import login from '@/assets/img/login/logo_gu.png'
 
 import {
   ProductService,
@@ -573,7 +573,7 @@ onMounted(() => {
           <template #header>
             <div class="flex flex-col items-center justify-center w-full gap-2">
               <span class="font-bold text-shadow-sm uppercase font-mono">Instrucciones Inscripción Hoja de Vida </span>
-              <Image :src="login" alt="Image" width="150" class="mx-auto mb-2" />
+              <!-- <Image :src="login" alt="Image" width="150" class="mx-auto mb-2" /> -->
               <strong>Usuario {{ user.value.identificacion }}</strong>
             </div>
           </template>

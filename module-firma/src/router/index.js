@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useConfigStoreRef } from '@/stores/config'
+import { verifyFirmaAccess } from '@/services/module-access'
 import themeView from '@/views/theme/themeView.vue'
 import welcomeView from '@/views/welcome/welcomeView.vue'
 import mainView from '@/views/main/mainView.vue'
@@ -40,9 +40,11 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
-  if (to.matched.some((record) => record.meta.requiresAuth) && !useConfigStoreRef().getToken) {
-    window.location.replace('/web/login/?module=firma')
+router.beforeEach(async () => {
+  try {
+    return await verifyFirmaAccess()
+  } catch {
+    window.location.replace('/web/login/?module=firma&sessionError=unavailable')
     return false
   }
 })

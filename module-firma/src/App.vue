@@ -1,11 +1,14 @@
 <script setup>
 import { RouterView } from 'vue-router'
-import { watch, onMounted } from 'vue'
+import { watch, onMounted, onUnmounted } from 'vue'
+import { startAccessMonitor } from '@/services/module-access'
 import { useAppStoreRef, useConfigStoreRef } from '@/stores/config'
 import { updatePrimaryPalette, updateSurfacePalette } from '@primeuix/themes'
 
 const appStore = useAppStoreRef()
 const configStore = useConfigStoreRef(); // Instancia de ConfigStore
+let stopAccessMonitor
+onUnmounted(() => stopAccessMonitor?.())
 
 // Función para aplicar el tema globalmente
 const applyTheme = () => {
@@ -50,6 +53,7 @@ const applyTheme = () => {
 // Aplica el tema al cargar la app
 onMounted(() => {
   applyTheme()
+  stopAccessMonitor = startAccessMonitor()
 })
 
 // Observa cambios en el store y aplica el tema automáticamente

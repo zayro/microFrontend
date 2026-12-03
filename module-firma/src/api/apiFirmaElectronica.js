@@ -1,8 +1,8 @@
 import { CONSTANT } from '@/env/index.js'
+import { authorizedFetch as fetch } from '@/services/module-access'
 
 const API_V1 = CONSTANT.URL.API_V1
 const API_V2 = CONSTANT.URL.API_V2
-const SERVER = CONSTANT.URL.SERVER
 
 export function ApiFirmaElectronica() {
   // Ejemplo de postLogin en apiUser.js
