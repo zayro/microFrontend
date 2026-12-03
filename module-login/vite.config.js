@@ -29,8 +29,12 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       proxy: {
-        '/api/node/auth': {
-          target: env.VITE_AUTH_TARGET || 'http://localhost:8000',
+        '/api/fastapi': {
+          target: 'http://localhost:8000',
+          changeOrigin: true,
+        },
+        '/api/fastify': {
+          target: 'http://localhost:8000',
           changeOrigin: true,
         },
         '/api': {

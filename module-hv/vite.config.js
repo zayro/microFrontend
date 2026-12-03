@@ -16,6 +16,14 @@ export default defineConfig({
   server: {
     allowedHosts: true,
     proxy: {
+      '/api/fastapi': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/api/fastify': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true,
