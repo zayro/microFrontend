@@ -13,11 +13,25 @@ import { clearModuleSessions } from '@/services/module-session'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/accesos', name: 'sessionModules', component: () => import('@/views/login/SessionModulesView.vue') },
+    {
+      path: '/accesos',
+      name: 'sessionModules',
+      component: () => import('@/views/login/SessionModulesView.vue'),
+    },
     { path: '/createUser', name: 'createUserView', component: CreateUserView },
     { path: '/recoveryPass', name: 'recoveryPass', component: RecoveryView },
-    { path: '/welcome', name: 'welcomeView', component: WelcomeView, meta: { requiresAdmin: true } },
-    { path: '/welcome/modulos', name: 'modulesView', component: () => import('@/views/welcome/ModulesView.vue'), meta: { requiresAdmin: true } },
+    {
+      path: '/welcome',
+      name: 'welcomeView',
+      component: WelcomeView,
+      meta: { requiresAdmin: true },
+    },
+    {
+      path: '/welcome/modulos',
+      name: 'modulesView',
+      component: () => import('@/views/welcome/ModulesView.vue'),
+      meta: { requiresAdmin: true },
+    },
     {
       path: '/',
       alias: ['/default', '/liquid'],
@@ -36,15 +50,26 @@ router.beforeEach(async (to) => {
       const stored = storedLoginSession(to.query.module)
       if (stored.candidate) {
         // La vista valida en el servidor antes de mostrar cualquier módulo.
-        return to.name === 'defaultView' ? { name: 'sessionModules', query: to.query, replace: true } : true
+        return to.name === 'defaultView'
+          ? { name: 'sessionModules', query: to.query, replace: true }
+          : true
       }
       if (stored.hadSession) clearModuleSessions()
-      if (to.name === 'sessionModules' || (stored.hadSession && to.query.sessionError !== 'expired')) {
-        return { name: 'defaultView', query: { ...to.query, ...(stored.hadSession ? { sessionError: 'expired' } : {}) }, replace: true }
+      if (
+        to.name === 'sessionModules' ||
+        (stored.hadSession && to.query.sessionError !== 'expired')
+      ) {
+        return {
+          name: 'defaultView',
+          query: { ...to.query, ...(stored.hadSession ? { sessionError: 'expired' } : {}) },
+          replace: true,
+        }
       }
     } catch {
       // Permite informar el error y reintentar sin exponer datos de una sesión sin verificar.
-      return to.name === 'defaultView' ? { name: 'sessionModules', query: to.query, replace: true } : true
+      return to.name === 'defaultView'
+        ? { name: 'sessionModules', query: to.query, replace: true }
+        : true
     }
     return true
   }
@@ -58,7 +83,10 @@ router.beforeEach(async (to) => {
     return { ...login, query: { ...login.query, sessionError: 'forbidden' } }
   } catch (error) {
     if (error.status === 401) localStorage.removeItem('conf_admin')
-    return { ...login, query: { ...login.query, sessionError: error.status === 403 ? 'forbidden' : 'unavailable' } }
+    return {
+      ...login,
+      query: { ...login.query, sessionError: error.status === 403 ? 'forbidden' : 'unavailable' },
+    }
   }
 })
 

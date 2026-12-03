@@ -1,7 +1,8 @@
 <script setup>
 import { computed, reactive, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { openModule } from '@/services/module-session'
+import { moduleDestinations, openModule } from '@/services/module-session'
+import { storedLoginSession } from '@/services/login-session'
 import { useMutation } from '@tanstack/vue-query'
 import Card from 'primevue/card'
 import Select from 'primevue/select'
@@ -152,6 +153,23 @@ async function loadModules() {
   }
 }
 
+function resumeOnFocus() {
+  if (busy.value) return
+  try {
+    if (storedLoginSession(route.query.module).candidate)
+      void router.replace({ name: 'sessionModules', query: route.query })
+  } catch {
+    /* La comprobación de sesión mostrará el error al navegar o reintentar. */
+  }
+}
+function resumeOnStorage(event) {
+  if (
+    event.key === null ||
+    Object.values(moduleDestinations).some((module) => module.storageKey === event.key)
+  )
+    resumeOnFocus()
+}
+
 onMounted(() => {
   if (route.query.sessionError) {
     feedback.value = {
@@ -170,10 +188,14 @@ onMounted(() => {
   document.title = 'Login'
   document.documentElement.style.setProperty('--animate-duration', '.9s')
   void loadModules()
+  window.addEventListener('focus', resumeOnFocus)
+  window.addEventListener('storage', resumeOnStorage)
 })
 onUnmounted(() => {
   mounted = false
   window.clearInterval(retryTimer)
+  window.removeEventListener('focus', resumeOnFocus)
+  window.removeEventListener('storage', resumeOnStorage)
 })
 </script>
 

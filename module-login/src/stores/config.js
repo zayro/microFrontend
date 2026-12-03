@@ -20,10 +20,19 @@ const CryptStorage = {
 
 const SETTINGS_LOCAL_STORAGE_KEY_CONF = 'conf'
 
-const settings_conf = localStorage.getItem(SETTINGS_LOCAL_STORAGE_KEY_CONF)
+function readSettings(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null
+  } catch {
+    return null
+  }
+}
+
+const settings_conf = readSettings(SETTINGS_LOCAL_STORAGE_KEY_CONF)
 
 const ConfDefault = settings_conf
-  ? JSON.parse(settings_conf)
+  ? settings_conf
   : {
       conf: {},
       author: 'Marlon Zayro Arias Vargas',
@@ -93,10 +102,10 @@ export const useConfigStoreRef = defineStore('conf', {
 
 const SETTINGS_LOCAL_STORAGE_KEY = 'app'
 
-const settings = localStorage.getItem(SETTINGS_LOCAL_STORAGE_KEY)
+const settings = readSettings(SETTINGS_LOCAL_STORAGE_KEY)
 
 const AppDefault = settings
-  ? JSON.parse(settings)
+  ? settings
   : {
       themeColor: 'blue',
       themeSurfaces: 'zinc',

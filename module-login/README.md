@@ -1,5 +1,18 @@
 # module-login
 
+## Volver al login con una sesión vigente
+
+Al abrir `/web/login/`, una sesión guardada de HV, Administración o Firma lleva
+a `/web/login/accesos`. Esta pantalla consulta `/auth/me` antes de mostrar los
+módulos asignados y vuelve a validar la sesión antes de abrir cualquiera.
+Se usa la sesión más reciente, sin combinar permisos de cuentas diferentes.
+
+Un token vencido o rechazado limpia las sesiones y regresa al formulario de acceso.
+Los fallos temporales permiten reintentar sin borrar el token. La pantalla revisa
+la sesión al recuperar el foco, ante cambios entre pestañas y cada minuto.
+**Cerrar sesión / cambiar cuenta** permite volver al formulario voluntariamente.
+Las preferencias de tema se conservan al cerrar la sesión.
+
 ## Respuestas de acceso y fondo predeterminado
 
 El login muestra mensajes persistentes dentro del formulario para credenciales

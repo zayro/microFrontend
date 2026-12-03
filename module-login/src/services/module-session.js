@@ -13,7 +13,9 @@ export function readModuleSession(module) {
   if (!raw) return null
   try {
     const record = JSON.parse(raw)
-    return record && typeof record === 'object' && !Array.isArray(record) ? record : { token: false }
+    return record && typeof record === 'object' && !Array.isArray(record)
+      ? record
+      : { token: false }
   } catch {
     return { token: false }
   }
@@ -85,7 +87,11 @@ export function openModule(module, response, username) {
   // usuario ni id_users en documentos: HV permitira ingresarlo si falta.
   const documentUsername = String(user.username ?? username ?? '')
   let previousUser
-  try { previousUser = readModuleSession(module)?.user?.value } catch { /* Se informa un fallo de almacenamiento al guardar. */ }
+  try {
+    previousUser = readModuleSession(module)?.user?.value
+  } catch {
+    /* Se informa un fallo de almacenamiento al guardar. */
+  }
   const sameUser = String(previousUser?.id_users) === String(user.id_users)
   const identificacion =
     user.identificacion ??
