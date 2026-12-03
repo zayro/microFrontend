@@ -19,10 +19,10 @@ formulario desde sus galerías, con vista previa inmediata y botones para restau
 las imágenes predeterminadas. Las preferencias se guardan en este navegador y
 se comparten con registro y recuperación, incluso después de recargar la página.
 
-Los formularios llaman a `/api/node/auth/register`, `/forgot-password` y
-`/reset-password` en `api-telemetria-fastify`. Se mantienen `VITE_AUTH_API_URL`
-y `VITE_AUTH_TARGET` para configurar el destino. SMTP se configura exclusivamente
-en el backend; consulta su README. No se necesitan credenciales SMTP en el frontend.
+El navegador llama a `/api/fastify/auth` en el mismo origen para iniciar sesión,
+registrar cuentas y recuperar contraseñas. `VITE_AUTH_API_URL` permite cambiar
+la ruta base y `VITE_AUTH_TARGET` configura el gateway en desarrollo con Vite.
+SMTP se configura en el backend de Fastify.
 
 This template should help get you started developing with Vue 3 in Vite.
 

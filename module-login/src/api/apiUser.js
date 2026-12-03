@@ -2,7 +2,7 @@ import { CONSTANT } from '@/env/index.js'
 
 const URL = CONSTANT.URL.API
 const API_V2 = CONSTANT.URL.API_V2
-const AUTH_API = (import.meta.env.VITE_AUTH_API_URL || '/api/node/auth').replace(/\/$/, '')
+const AUTH_API = (import.meta.env.VITE_AUTH_API_URL || '/api/fastify/auth').replace(/\/$/, '')
 
 async function authRequest(path, options = {}) {
   const response = await fetch(`${AUTH_API}${path}`, {
