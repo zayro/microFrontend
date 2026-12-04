@@ -5,6 +5,7 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
+import { microfrontendDev } from '../microfrontend-dev.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -20,8 +21,7 @@ export default defineConfig(({ mode }) => {
   // En el cliente la leerías como __MY_CUSTOM_ENV__ (global definido en tiempo de build)
 
   return {
-    //base: '/web/login/',
-    plugins: [vue(), vueDevTools(), tailwindcss()],
+    plugins: [microfrontendDev('login'), vue(), vueDevTools(), tailwindcss()],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

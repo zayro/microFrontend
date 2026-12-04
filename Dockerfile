@@ -19,6 +19,7 @@ RUN cd module-firma && pnpm install --frozen-lockfile
 COPY module-login/ ./module-login/
 COPY module-hv/ ./module-hv/
 COPY module-firma/ ./module-firma/
+COPY microfrontend-dev.js ./
 # con la ruta base donde Nginx la publicara.
 RUN cd module-login && pnpm exec vite build --base=/web/login/
 RUN cd module-hv && pnpm exec vite build --base=/web/frontHv/
